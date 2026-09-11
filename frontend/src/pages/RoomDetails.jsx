@@ -162,9 +162,10 @@ const RoomDetails = () => {
     };
 
     const isOwner =
-        user?.role === "OWNER" &&
-        (property?.owner?.firebaseUid === user?.firebaseUid ||
-            property?.owner?.firebaseUid === user?.uid);
+        user?.role === "ADMIN" ||
+        (user?.role === "OWNER" &&
+          (property?.owner?.firebaseUid === user?.firebaseUid ||
+            property?.owner?.firebaseUid === user?.uid));
 
     const assignedIds = new Set(amenities.map((item) => item._id));
 

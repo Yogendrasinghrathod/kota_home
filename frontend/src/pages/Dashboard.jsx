@@ -14,7 +14,115 @@ const Dashboard = () => {
     return <StudentDashboard />;
   }
 
+  if (user?.role === "ADMIN") {
+    return <AdminDashboard />;
+  }
+
   return <OwnerDashboard />;
+};
+
+const AdminDashboard = () => {
+  const { user } = useAuth();
+  const cachedProperties = peekCache(cacheKeys.properties());
+  const [properties, setProperties] = useState(cachedProperties?.properties || []);
+  const [loading, setLoading] = useState(!cachedProperties);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const propertyData = await getProperties();
+        if (cancelled) return;
+        setProperties(propertyData.properties || []);
+      } catch (error) {
+        console.error("Failed to load admin dashboard:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+    const unsubProperties = subscribeCache(cacheKeys.properties(), load);
+
+    return () => {
+      cancelled = true;
+      unsubProperties();
+    };
+  }, []);
+
+  const recentProperties = properties.slice(0, 5);
+  const displayName = (user?.name || "Admin").split(" ")[0];
+
+  return (
+    <div className="min-h-screen w-full bg-slate-100 flex justify-center">
+      <div className="relative min-h-screen w-full max-w-[375px] overflow-hidden bg-white shadow-xl">
+        <header className="border-b border-gray-100 bg-white px-4 py-3">
+          <div className="flex items-center justify-between">
+            <h1 className="text-sm font-bold text-gray-900">Kota Home Admin</h1>
+            <Link
+              to="/profile"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700"
+            >
+              {(user?.name || "A").trim().charAt(0).toUpperCase()}
+            </Link>
+          </div>
+        </header>
+
+        <main className="px-4 pb-20 pt-4">
+          <p className="text-xs text-gray-500">Hi, {displayName}</p>
+          <h2 className="mt-1 text-base font-bold text-gray-900">Add and manage listings</h2>
+
+          <section className="mt-4 rounded-xl bg-violet-50 p-4">
+            <h3 className="text-sm font-semibold text-violet-800">New listing</h3>
+            <p className="mt-1 text-xs text-gray-500">
+              Owner number, property, rooms, and location in one form.
+            </p>
+            <Link
+              to="/admin/listings/add"
+              className="mt-3 inline-block rounded-md bg-violet-600 px-4 py-2 text-xs font-semibold text-white"
+            >
+              + Add listing
+            </Link>
+          </section>
+
+          <section className="mt-5">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-gray-900">All properties</h3>
+              <Link to="/properties" className="text-[9px] font-medium text-violet-600">
+                View all
+              </Link>
+            </div>
+            {loading ? (
+              <p className="text-[10px] text-gray-400">Loading...</p>
+            ) : recentProperties.length === 0 ? (
+              <p className="rounded-xl border border-gray-100 bg-white p-3 text-[10px] text-gray-400">
+                No listings yet.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {recentProperties.map((property) => (
+                  <Link
+                    key={property._id}
+                    to={`/properties/${property._id}`}
+                    className="block rounded-xl border border-gray-100 bg-white p-3 shadow-sm"
+                  >
+                    <h4 className="truncate text-[10px] font-semibold text-gray-900">
+                      {property.name}
+                    </h4>
+                    <p className="mt-1 truncate text-[9px] text-gray-500">
+                      {property.ownerPhone || "No owner phone"} ·{" "}
+                      {property.area || "No location"}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
+    </div>
+  );
 };
 
 const OwnerDashboard = () => {

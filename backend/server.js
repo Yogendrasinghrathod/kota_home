@@ -13,6 +13,7 @@ import mediaRoutes from "./src/routes/mediaRoutes.js";
 import reviewRoutes from "./src/routes/reviewRoutes.js";
 import geocodeRoutes from "./src/routes/geocodeRoutes.js";
 import ownerReviewRoutes from "./src/routes/ownerReviewRoutes.js";
+import adminRoutes from "./src/routes/adminRoutes.js";
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -41,6 +42,7 @@ app.use("/api/properties", mediaRoutes);
 app.use("/api/properties", reviewRoutes);
 app.use("/api/geocode", geocodeRoutes);
 app.use("/api/reviews", ownerReviewRoutes);
+app.use("/api/admin", adminRoutes);
 
 async function startServer() {
   try {

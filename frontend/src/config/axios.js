@@ -1,9 +1,7 @@
 import axios from "axios";
 import { auth } from "./firebase.js";
 
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:3000").replace(
-  /\/$/,
-  ""
+const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:3000"
 );
 
 const api = axios.create({

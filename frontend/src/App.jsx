@@ -12,6 +12,7 @@ const RoomDetails = lazy(() => import("./pages/RoomDetails.jsx"));
 const RoomPhotos = lazy(() => import("./pages/RoomPhotos.jsx"));
 const Profile = lazy(() => import("./pages/Profile.jsx"));
 const AddProperty = lazy(() => import("./pages/AddProperty.jsx"));
+const AdminAddProperty = lazy(() => import("./pages/AdminAddProperty.jsx"));
 const AddPropertyMedia = lazy(() => import("./pages/AddPropertyMedia.jsx"));
 const AddPropertyLocation = lazy(() => import("./pages/AddPropertyLocation.jsx"));
 const AddRoom = lazy(() => import("./pages/AddRoom.jsx"));
@@ -61,6 +62,14 @@ function App() {
               element={
                 <ProtectedRoute roles={["OWNER", "ADMIN"]}>
                   <AddProperty />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/listings/add"
+              element={
+                <ProtectedRoute roles={["ADMIN"]}>
+                  <AdminAddProperty />
                 </ProtectedRoute>
               }
             />

@@ -3,8 +3,12 @@ import { Link } from "react-router-dom";
 import { getProperties, updatePropertyStatus } from "../config/services/propertyService.js";
 import { cacheKeys, peekCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const Properties = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+  const addPath = isAdmin ? "/admin/listings/add" : "/properties/add";
   const cached = peekCache(cacheKeys.properties());
   const [properties, setProperties] = useState(cached?.properties || []);
   const [loading, setLoading] = useState(!cached);
@@ -42,8 +46,11 @@ const Properties = () => {
       const searchText = search.toLowerCase().trim();
 
       const matchesSearch =
+        !searchText ||
         property.name?.toLowerCase().includes(searchText) ||
-        property.description?.toLowerCase().includes(searchText);
+        property.description?.toLowerCase().includes(searchText) ||
+        property.ownerPhone?.toLowerCase().includes(searchText) ||
+        property.area?.toLowerCase().includes(searchText);
 
       const matchesStatus =
         statusFilter === "ALL" ||
@@ -77,12 +84,12 @@ const Properties = () => {
             </Link>
 
             <h1 className="text-lg font-semibold text-gray-900">
-              My Properties
+              {isAdmin ? "All Properties" : "My Properties"}
             </h1>
           </div>
 
           <Link
-            to="/properties/add"
+            to={addPath}
             className="text-2xl font-light text-violet-600"
           >
             +
@@ -276,6 +283,11 @@ const Properties = () => {
                     <p className="mt-1 line-clamp-2 text-xs text-gray-500">
                       📍 {property.area || property.address || "Location not added"}
                     </p>
+                    {isAdmin && property.ownerPhone && (
+                      <p className="mt-1 text-xs text-gray-500">
+                        Owner: {property.ownerPhone}
+                      </p>
+                    )}
 
                     <div className="mt-3 flex items-center justify-between">
 

@@ -119,9 +119,9 @@ export const getOwnerReviews = async (req, res) => {
       });
     }
 
-    const properties = await Property.find({
-      owner: user._id,
-    }).select("_id name");
+    const properties = await Property.find(
+      user.role === "ADMIN" ? {} : { owner: user._id }
+    ).select("_id name");
 
     const propertyIds = properties.map((property) => property._id);
 

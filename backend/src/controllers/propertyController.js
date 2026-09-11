@@ -61,9 +61,10 @@ export const getProperties = async (req, res) => {
       });
     }
 
-    const properties = await Property.find({
-      owner: user._id,
-    })
+    const properties = await Property.find(
+      user.role === "ADMIN" ? {} : { owner: user._id }
+    )
+      .populate("owner", "name phone")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -112,6 +113,8 @@ export const getProperties = async (req, res) => {
         area: locationByProperty.get(propertyId)?.area || "",
         address: locationByProperty.get(propertyId)?.address || "",
         image: imageByProperty.get(propertyId)?.url || null,
+        ownerPhone: property.owner?.phone || "",
+        ownerName: property.owner?.name || "",
         roomCount,
         roomTypes: propertyRooms.length,
       };
@@ -282,8 +285,9 @@ export const getPropertyById = async (req, res) => {
       const viewer = await User.findOne({ firebaseUid: req.user.uid });
       const isOwner =
         viewer && property.owner?._id?.toString() === viewer._id.toString();
+      const isAdmin = viewer?.role === "ADMIN";
 
-      if (!isOwner) {
+      if (!isOwner && !isAdmin) {
         return res.status(404).json({
           success: false,
           message: "Property not found",

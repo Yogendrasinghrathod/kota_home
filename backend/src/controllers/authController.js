@@ -1,14 +1,11 @@
 import User from "../models/User.js";
 import { firebaseAuth } from "../config/firebaseAdmin.js";
+import { toE164 } from "../utils/phone.js";
+import { getOrCreateFirebaseUser } from "../utils/firebasePhoneUser.js";
 
 const PHONE_EMAIL_USER_URL = "https://eapi.phone.email/getuser";
 
-const toE164 = (countryCode, phoneNo) => {
-  const cc = String(countryCode || "").replace(/\D/g, "");
-  const num = String(phoneNo || "").replace(/\D/g, "");
-  if (!cc || !num) return null;
-  return `+${cc}${num}`;
-};
+const requestedRole = (role) => (role === "OWNER" ? "OWNER" : "STUDENT");
 
 const upsertAppUser = async ({ uid, phone, role }) => {
   let user = await User.findOne({ firebaseUid: uid });
@@ -18,7 +15,6 @@ const upsertAppUser = async ({ uid, phone, role }) => {
 
     if (user) {
       user.firebaseUid = uid;
-      await user.save();
     }
   }
 
@@ -26,35 +22,13 @@ const upsertAppUser = async ({ uid, phone, role }) => {
     user = await User.create({
       firebaseUid: uid,
       phone,
-      role: role || "STUDENT",
+      role: requestedRole(role),
     });
+    return user;
   }
 
+  await user.save();
   return user;
-};
-
-const getOrCreateFirebaseUser = async (phone) => {
-  try {
-    const existing = await firebaseAuth.getUserByPhoneNumber(phone);
-    return existing.uid;
-  } catch (error) {
-    if (error.code !== "auth/user-not-found") {
-      throw error;
-    }
-  }
-
-  const uid = `phone-${phone.replace(/\D/g, "")}`;
-
-  try {
-    await firebaseAuth.createUser({ uid, phoneNumber: phone });
-    return uid;
-  } catch (error) {
-    if (error.code === "auth/uid-already-exists") {
-      await firebaseAuth.updateUser(uid, { phoneNumber: phone });
-      return uid;
-    }
-    throw error;
-  }
 };
 
 export const exchangePhoneEmailToken = async (req, res) => {
@@ -132,7 +106,7 @@ export const exchangePhoneEmailToken = async (req, res) => {
       upsertAppUser({
         uid,
         phone,
-        role: role === "OWNER" ? "OWNER" : "STUDENT",
+        role: requestedRole(role),
       }),
     ]);
 

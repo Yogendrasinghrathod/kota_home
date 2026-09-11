@@ -246,7 +246,8 @@ const PropertyDetails = () => {
     const ownerId = property?.owner?._id || property?.owner;
     const isOwner =
         !!user &&
-        (String(ownerId) === String(user._id) ||
+        (user.role === "ADMIN" ||
+            String(ownerId) === String(user._id) ||
             property?.owner?.firebaseUid === user.firebaseUid);
 
     const backTo = user?.role === "STUDENT" ? "/dashboard" : "/properties";

@@ -38,8 +38,8 @@ export const verifyRoomOwner = async (req, res, next) => {
       });
     }
 
-    // Check ownership
-    if (property.owner.toString() !== user._id.toString()) {
+    const isOwner = property.owner.toString() === user._id.toString();
+    if (!isOwner && user.role !== "ADMIN") {
       return res.status(403).json({
         success: false,
         message: "You are not authorized to modify this room",
