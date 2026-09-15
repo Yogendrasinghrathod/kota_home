@@ -7,6 +7,7 @@ import { cacheKeys, peekCache } from "../config/queryCache.js";
 import RoomCard from "../components/RoomCard.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { RoomsListSkeleton } from "../components/skeletons.jsx";
+import { pageHeaderInner, pageInner } from "../components/PageFrame.jsx";
 
 const DisplayRooms = () => {
     const { propertyId } = useParams();
@@ -88,11 +89,11 @@ const DisplayRooms = () => {
     }, [media]);
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
 
             {/* HEADER */}
             <header className="border-b border-gray-100 bg-white">
-                <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+                <div className={`${pageHeaderInner} gap-3 py-3`}>
 
                     <Link
                         to={`/properties/${propertyId}`}
@@ -101,7 +102,7 @@ const DisplayRooms = () => {
                         ←
                     </Link>
 
-                    <h1 className="text-sm font-semibold text-gray-900">
+                    <h1 className="text-sm font-semibold text-gray-900 lg:text-lg">
                         Available Rooms
                     </h1>
 
@@ -118,10 +119,10 @@ const DisplayRooms = () => {
             </header>
 
             {/* ROOMS */}
-            <main className="mx-auto w-full max-w-2xl px-4 py-4">
+            <main className={`${pageInner} py-4`}>
 
                 <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-gray-900">
+                    <h2 className="text-sm font-semibold text-gray-900 lg:text-base">
                         Rooms
                     </h2>
 
@@ -139,7 +140,7 @@ const DisplayRooms = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="space-y-3">
+                    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
 
                         {rooms.map((room) => {
                             const roomImage =

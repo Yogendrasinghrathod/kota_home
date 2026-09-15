@@ -24,7 +24,7 @@ export default function MainPage() {
         exiting ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="relative w-[375px] h-[812px] overflow-hidden rounded-[8px] bg-gradient-to-b from-[#faf9ff] via-[#f3efff] to-[#cfc4ff] shadow-2xl">
+      <div className="relative h-[812px] w-[375px] overflow-hidden rounded-[8px] bg-gradient-to-b from-[#faf9ff] via-[#f3efff] to-[#cfc4ff] shadow-2xl lg:h-[720px] lg:w-[420px] lg:rounded-2xl">
 
 
 

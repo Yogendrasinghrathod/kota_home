@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { logoutUser, updateProfile } from "../config/services/authService.js";
+import { PageFrame } from "../components/PageFrame.jsx";
 
 const formatPhone = (phone = "") => {
   const digits = phone.replace(/\D/g, "");
@@ -53,19 +54,18 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 flex justify-center">
-      <div className="relative min-h-screen w-full max-w-[375px] overflow-x-hidden bg-white shadow-xl">
-        <header className="flex items-center gap-3 px-4 py-4">
+    <PageFrame>
+        <header className="flex items-center gap-3 px-4 py-4 lg:px-8">
           <Link
             to="/dashboard"
             className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-gray-800 hover:bg-gray-100"
           >
             ←
           </Link>
-          <h1 className="text-lg font-semibold text-gray-900">Profile</h1>
+          <h1 className="text-lg font-semibold text-gray-900 lg:text-xl">Profile</h1>
         </header>
 
-        <main className="px-5 pb-24">
+        <main className="px-5 pb-24 lg:mx-auto lg:max-w-lg lg:px-8 lg:pb-10">
           <div className="flex flex-col items-center pt-2">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-100 text-2xl font-bold text-violet-700">
               {avatarLetter}
@@ -180,8 +180,7 @@ const Profile = () => {
             </div>
           </nav>
         )}
-      </div>
-    </div>
+    </PageFrame>
   );
 };
 

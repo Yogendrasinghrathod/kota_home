@@ -12,6 +12,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import ContactOwnerButton from "../components/ContactOwnerButton.jsx";
 import PropertyMediaCarousel from "../components/PropertyMediaCarousel.jsx";
 import { PropertyDetailsSkeleton } from "../components/skeletons.jsx";
+import { pageHeaderInner, pageInner } from "../components/PageFrame.jsx";
 
 const PropertyMap = lazy(() => import("../components/PropertyMap.jsx"));
 
@@ -287,12 +288,12 @@ const PropertyDetails = () => {
     // =========================
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
 
             {/* ================= HEADER ================= */}
 
             <header className="border-b border-gray-100 bg-white">
-                <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-4">
+                <div className={`${pageHeaderInner} justify-between py-4`}>
 
                     <div className="flex items-center gap-3">
 
@@ -303,7 +304,7 @@ const PropertyDetails = () => {
                             ←
                         </Link>
 
-                        <h1 className="text-lg font-semibold text-gray-900">
+                        <h1 className="text-lg font-semibold text-gray-900 lg:text-xl">
                             Property Details
                         </h1>
 
@@ -353,12 +354,12 @@ const PropertyDetails = () => {
 
             {/* ================= MAIN ================= */}
 
-            <main className="mx-auto w-full max-w-2xl px-4 pb-8 pt-4">
+            <main className={`${pageInner} pb-8 pt-4 lg:grid lg:grid-cols-2 lg:gap-8 lg:pb-12`}>
 
                 {/* ================= HERO IMAGE ================= */}
-
+                <div className="lg:sticky lg:top-4">
                 {mediaLoading ? (
-                    <div className="flex h-60 items-center justify-center rounded-2xl bg-gray-200">
+                    <div className="flex h-60 items-center justify-center rounded-2xl bg-gray-200 lg:h-80">
                         <p className="text-sm text-gray-500">
                             Loading image...
                         </p>
@@ -369,10 +370,13 @@ const PropertyDetails = () => {
                         alt={property.name}
                     />
                 )}
+                </div>
+
+                <div>
 
                 {/* ================= PROPERTY INFO ================= */}
 
-                <section className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
+                <section className="mt-4 rounded-2xl bg-white p-5 shadow-sm lg:mt-0">
 
                     <div className="flex items-start justify-between gap-3">
 
@@ -706,6 +710,8 @@ const PropertyDetails = () => {
                     </Link>
 
                 </section>
+
+                </div>
 
             </main>
 

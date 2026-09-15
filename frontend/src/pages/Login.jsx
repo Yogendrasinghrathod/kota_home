@@ -126,8 +126,8 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-50 flex items-center justify-center animate-[fadeIn_0.35s_ease-out]">
-      <div className="flex min-h-dvh w-full max-w-[375px] flex-col overflow-visible bg-white sm:min-h-[812px] sm:rounded-xl sm:border sm:border-gray-200">
+    <div className="flex min-h-dvh items-center justify-center bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
+      <div className="flex min-h-dvh w-full max-w-[375px] flex-col overflow-visible bg-white sm:min-h-[812px] sm:rounded-xl sm:border sm:border-gray-200 lg:my-8 lg:min-h-[640px] lg:max-w-md lg:shadow-lg">
         <div className="h-12 shrink-0 flex items-center px-4">
           <button
             type="button"

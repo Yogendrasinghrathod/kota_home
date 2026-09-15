@@ -12,6 +12,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import ContactOwnerButton from "../components/ContactOwnerButton.jsx";
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { RoomDetailsSkeleton } from "../components/skeletons.jsx";
+import { pageHeaderInner, pageInner } from "../components/PageFrame.jsx";
 
 const RoomDetails = () => {
     const { user } = useAuth();
@@ -274,11 +275,11 @@ const RoomDetails = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
 
             {/* HEADER */}
-            <header className="bg-white border-b border-gray-100">
-                <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+            <header className="border-b border-gray-100 bg-white">
+                <div className={`${pageHeaderInner} gap-3 py-3`}>
 
                     <Link
                         to={`/properties/${propertyId}/rooms/`}
@@ -287,17 +288,17 @@ const RoomDetails = () => {
                         ←
                     </Link>
 
-                    <h1 className="text-sm font-semibold text-gray-900">
+                    <h1 className="text-sm font-semibold text-gray-900 lg:text-lg">
                         Room Details
                     </h1>
 
                 </div>
             </header>
 
-            <main className="mx-auto w-full max-w-2xl pb-28">
+            <main className={`${pageInner} pb-28 lg:grid lg:grid-cols-2 lg:gap-8 lg:pb-12 lg:pt-6`}>
 
                 {/* ROOM IMAGE */}
-                <div className="relative h-64 w-full overflow-hidden bg-gray-200">
+                <div className="relative h-64 w-full overflow-hidden bg-gray-200 lg:h-80 lg:rounded-2xl">
 
                     {image ? (
                         <OptimizedImage
@@ -322,8 +323,10 @@ const RoomDetails = () => {
 
                 </div>
 
+                <div>
+
                 {/* ROOM NAME + PRICE */}
-                <section className="rounded-b-2xl bg-white px-5 py-4">
+                <section className="rounded-b-2xl bg-white px-5 py-4 lg:rounded-2xl lg:shadow-sm">
 
                     <h2 className="text-xl font-bold text-gray-900">
                         {getRoomTitle(room.sharing)}
@@ -521,11 +524,13 @@ const RoomDetails = () => {
 
                 </section>
 
+                </div>
+
             </main>
 
             {user?.role === "STUDENT" && (
-                <div className="fixed bottom-0 left-0 right-0 border-t border-gray-100 bg-white px-4 py-3">
-                    <div className="mx-auto w-full max-w-2xl">
+                <div className="fixed bottom-0 left-0 right-0 border-t border-gray-100 bg-white px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-0">
+                    <div className="mx-auto w-full max-w-2xl lg:max-w-5xl lg:px-8">
                         <ContactOwnerButton
                             phone={property?.owner?.phone}
                             ownerName={property?.owner?.name}

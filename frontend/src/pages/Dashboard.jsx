@@ -10,6 +10,7 @@ import {
   AdminDashboardSkeleton,
   OwnerDashboardSkeleton,
 } from "../components/skeletons.jsx";
+import { PageFrame } from "../components/PageFrame.jsx";
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -67,32 +68,33 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 flex justify-center">
-      <div className="relative min-h-screen w-full max-w-[375px] overflow-hidden bg-white shadow-xl">
-        <header className="border-b border-gray-100 bg-white px-4 py-3">
+    <PageFrame>
+        <header className="border-b border-gray-100 bg-white px-4 py-3 lg:px-8">
           <div className="flex items-center justify-between">
-            <h1 className="text-sm font-bold text-gray-900">Kota Home Admin</h1>
+            <h1 className="text-sm font-bold text-gray-900 lg:text-lg">Kota Home Admin</h1>
             <Link
               to="/profile"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700 lg:h-9 lg:w-9"
             >
               {(user?.name || "A").trim().charAt(0).toUpperCase()}
             </Link>
           </div>
         </header>
 
-        <main className="px-4 pb-20 pt-4">
-          <p className="text-xs text-gray-500">Hi, {displayName}</p>
-          <h2 className="mt-1 text-base font-bold text-gray-900">Add and manage listings</h2>
+        <main className="px-4 pb-8 pt-4 lg:px-8 lg:pt-6">
+          <p className="text-xs text-gray-500 lg:text-sm">Hi, {displayName}</p>
+          <h2 className="mt-1 text-base font-bold text-gray-900 lg:text-xl">Add and manage listings</h2>
 
-          <section className="mt-4 rounded-xl bg-violet-50 p-4">
-            <h3 className="text-sm font-semibold text-violet-800">New listing</h3>
-            <p className="mt-1 text-xs text-gray-500">
-              Owner number, property, rooms, and location in one form.
-            </p>
+          <section className="mt-4 rounded-xl bg-violet-50 p-4 lg:flex lg:items-center lg:justify-between lg:p-6">
+            <div>
+              <h3 className="text-sm font-semibold text-violet-800 lg:text-base">New listing</h3>
+              <p className="mt-1 text-xs text-gray-500 lg:text-sm">
+                Owner number, property, rooms, and location in one form.
+              </p>
+            </div>
             <Link
               to="/admin/listings/add"
-              className="mt-3 inline-block rounded-md bg-violet-600 px-4 py-2 text-xs font-semibold text-white"
+              className="mt-3 inline-block rounded-md bg-violet-600 px-4 py-2 text-xs font-semibold text-white lg:mt-0 lg:text-sm"
             >
               + Add listing
             </Link>
@@ -100,8 +102,8 @@ const AdminDashboard = () => {
 
           <section className="mt-5">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-900">All properties</h3>
-              <Link to="/properties" className="text-[9px] font-medium text-violet-600">
+              <h3 className="text-xs font-semibold text-gray-900 lg:text-sm">All properties</h3>
+              <Link to="/properties" className="text-[9px] font-medium text-violet-600 lg:text-xs">
                 View all
               </Link>
             </div>
@@ -110,17 +112,17 @@ const AdminDashboard = () => {
                 No listings yet.
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3 xl:grid-cols-3">
                 {recentProperties.map((property) => (
                   <Link
                     key={property._id}
                     to={`/properties/${property._id}`}
-                    className="block rounded-xl border border-gray-100 bg-white p-3 shadow-sm"
+                    className="block rounded-xl border border-gray-100 bg-white p-3 shadow-sm lg:transition lg:hover:shadow-md"
                   >
-                    <h4 className="truncate text-[10px] font-semibold text-gray-900">
+                    <h4 className="truncate text-[10px] font-semibold text-gray-900 lg:text-sm">
                       {property.name}
                     </h4>
-                    <p className="mt-1 truncate text-[9px] text-gray-500">
+                    <p className="mt-1 truncate text-[9px] text-gray-500 lg:text-xs">
                       {property.ownerPhone || "No owner phone"} ·{" "}
                       {property.area || "No location"}
                     </p>
@@ -130,8 +132,7 @@ const AdminDashboard = () => {
             )}
           </section>
         </main>
-      </div>
-    </div>
+    </PageFrame>
   );
 };
 
@@ -190,28 +191,27 @@ const OwnerDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 flex justify-center">
-      <div className="relative min-h-screen w-full max-w-[375px] overflow-hidden bg-white shadow-xl">
+    <PageFrame>
 
         {/* HEADER */}
-        <header className="border-b border-gray-100 bg-white px-4 py-3">
+        <header className="border-b border-gray-100 bg-white px-4 py-3 lg:px-8">
           <div className="flex items-center justify-between">
-            <button className="text-lg text-gray-700">
+            <button className="text-lg text-gray-700 lg:hidden">
               ☰
             </button>
 
-            <h1 className="text-sm font-bold text-gray-900">
+            <h1 className="text-sm font-bold text-gray-900 lg:text-lg">
               Kota Home
             </h1>
 
             <div className="flex items-center gap-3">
-              <span className="text-sm text-gray-600">
+              <span className="text-sm text-gray-600 lg:hidden">
                 ♧
               </span>
 
               <Link
                 to="/profile"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700 lg:h-9 lg:w-9"
               >
                 {(user?.name || "O").trim().charAt(0).toUpperCase()}
               </Link>
@@ -220,43 +220,43 @@ const OwnerDashboard = () => {
         </header>
 
         {/* CONTENT */}
-        <main className="px-4 pb-20 pt-4">
+        <main className="px-4 pb-20 pt-4 lg:px-8 lg:pb-10 lg:pt-6">
 
           {/* GREETING */}
           <section>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 lg:text-sm">
               Hi, {displayName} 👋
             </p>
 
-            <h2 className="mt-1 text-base font-bold text-gray-900">
+            <h2 className="mt-1 text-base font-bold text-gray-900 lg:text-xl">
               Welcome back!
             </h2>
           </section>
 
           {/* POST PROPERTY CARD */}
-          <section className="mt-4 rounded-xl bg-violet-50 p-3">
+          <section className="mt-4 rounded-xl bg-violet-50 p-3 lg:p-5">
             <div className="flex items-center justify-between">
 
               <div>
-                <h3 className="text-xs font-semibold text-violet-800">
+                <h3 className="text-xs font-semibold text-violet-800 lg:text-base">
                   Post Your Property
                 </h3>
 
-                <p className="mt-1 max-w-[175px] text-[9px] leading-3 text-gray-500">
+                <p className="mt-1 max-w-[175px] text-[9px] leading-3 text-gray-500 lg:max-w-md lg:text-sm lg:leading-5">
                   List your PG / Property and
                   get more tenants
                 </p>
 
                 <Link
                   to="/properties/add"
-                  className="mt-2 inline-block rounded-md bg-violet-600 px-3 py-1.5 text-[9px] font-semibold text-white"
+                  className="mt-2 inline-block rounded-md bg-violet-600 px-3 py-1.5 text-[9px] font-semibold text-white lg:mt-3 lg:px-4 lg:py-2 lg:text-sm"
                 >
                   + Add Property
                 </Link>
               </div>
 
               {/* PROPERTY ILLUSTRATION */}
-              <div className="flex h-16 w-20 items-center justify-center">
+              <div className="flex h-16 w-20 items-center justify-center lg:h-24 lg:w-28">
                 <svg
                   viewBox="0 0 100 70"
                   className="h-full w-full"
@@ -319,35 +319,35 @@ const OwnerDashboard = () => {
 
           {/* OVERVIEW */}
           <section className="mt-5">
-            <h3 className="mb-2 text-xs font-semibold text-gray-900">
+            <h3 className="mb-2 text-xs font-semibold text-gray-900 lg:text-sm">
               Overview
             </h3>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2 lg:gap-4">
 
-              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm">
-                <p className="text-[9px] text-gray-500">
+              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm lg:p-4">
+                <p className="text-[9px] text-gray-500 lg:text-xs">
                   My Properties
                 </p>
-                <p className="mt-1 text-sm font-bold text-gray-900">
+                <p className="mt-1 text-sm font-bold text-gray-900 lg:text-xl">
                   {properties.length}
                 </p>
               </div>
 
-              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm">
-                <p className="text-[9px] text-gray-500">
+              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm lg:p-4">
+                <p className="text-[9px] text-gray-500 lg:text-xs">
                   Total Rooms
                 </p>
-                <p className="mt-1 text-sm font-bold text-gray-900">
+                <p className="mt-1 text-sm font-bold text-gray-900 lg:text-xl">
                   {totalRooms}
                 </p>
               </div>
 
-              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm">
-                <p className="text-[9px] text-gray-500">
+              <div className="rounded-lg border border-gray-100 bg-white p-2.5 text-center shadow-sm lg:p-4">
+                <p className="text-[9px] text-gray-500 lg:text-xs">
                   Total Reviews
                 </p>
-                <p className="mt-1 text-sm font-bold text-gray-900">
+                <p className="mt-1 text-sm font-bold text-gray-900 lg:text-xl">
                   {reviewCount}
                 </p>
               </div>
@@ -359,13 +359,13 @@ const OwnerDashboard = () => {
           <section className="mt-5">
 
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-900">
+              <h3 className="text-xs font-semibold text-gray-900 lg:text-sm">
                 Recent Properties
               </h3>
 
               <Link
                 to="/properties"
-                className="text-[9px] font-medium text-violet-600"
+                className="text-[9px] font-medium text-violet-600 lg:text-xs"
               >
                 View All
               </Link>
@@ -376,14 +376,14 @@ const OwnerDashboard = () => {
                 No properties yet. Add your first PG.
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3 xl:grid-cols-3">
                 {recentProperties.map((property) => (
                   <Link
                     key={property._id}
                     to={`/properties/${property._id}`}
-                    className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-2 shadow-sm"
+                    className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-2 shadow-sm lg:p-3 lg:transition lg:hover:shadow-md"
                   >
-                    <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                    <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100 lg:h-20 lg:w-24">
                       {property.image ? (
                         <OptimizedImage
                           src={property.image}
@@ -401,11 +401,11 @@ const OwnerDashboard = () => {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
-                        <h4 className="truncate text-[10px] font-semibold text-gray-900">
+                        <h4 className="truncate text-[10px] font-semibold text-gray-900 lg:text-sm">
                           {property.name}
                         </h4>
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[7px] font-semibold ${
+                          className={`rounded-full px-1.5 py-0.5 text-[7px] font-semibold lg:text-[10px] ${
                             property.status === "ACTIVE"
                               ? "bg-green-50 text-green-600"
                               : "bg-yellow-50 text-yellow-700"
@@ -414,10 +414,10 @@ const OwnerDashboard = () => {
                           {property.status}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-[9px] text-gray-500">
+                      <p className="mt-1 truncate text-[9px] text-gray-500 lg:text-xs">
                         {property.area || property.address || "Location not added"}
                       </p>
-                      <p className="mt-1 text-[9px] text-gray-500">
+                      <p className="mt-1 text-[9px] text-gray-500 lg:text-xs">
                         {property.roomTypes || 0} Rooms • {property.roomCount || 0} Available
                       </p>
                     </div>
@@ -432,55 +432,55 @@ const OwnerDashboard = () => {
         </main>
 
         {/* BOTTOM NAVIGATION */}
-        <nav className="absolute bottom-0 left-0 right-0 border-t border-gray-100 bg-white">
-          <div className="grid grid-cols-5">
+        <nav className="absolute bottom-0 left-0 right-0 border-t border-gray-100 bg-white lg:static lg:mt-2 lg:border-t lg:border-gray-100">
+          <div className="grid grid-cols-5 lg:mx-auto lg:flex lg:max-w-2xl lg:justify-center lg:gap-2 lg:px-4 lg:py-3">
 
             <Link
               to="/dashboard"
-              className="flex flex-col items-center py-2 text-violet-600"
+              className="flex flex-col items-center py-2 text-violet-600 lg:flex-row lg:gap-2 lg:rounded-full lg:bg-violet-50 lg:px-4 lg:py-2"
             >
               <span className="text-sm">⌂</span>
-              <span className="mt-0.5 text-[8px] font-medium">
+              <span className="mt-0.5 text-[8px] font-medium lg:mt-0 lg:text-xs">
                 Home
               </span>
             </Link>
 
             <Link
               to="/properties"
-              className="flex flex-col items-center py-2 text-gray-400"
+              className="flex flex-col items-center py-2 text-gray-400 lg:flex-row lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 lg:hover:bg-gray-50"
             >
               <span className="text-sm">▣</span>
-              <span className="mt-0.5 text-[8px]">
+              <span className="mt-0.5 text-[8px] lg:mt-0 lg:text-xs">
                 Properties
               </span>
             </Link>
 
             <Link
               to="/properties/add"
-              className="flex flex-col items-center py-2 text-gray-400"
+              className="flex flex-col items-center py-2 text-gray-400 lg:flex-row lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 lg:hover:bg-gray-50"
             >
               <span className="text-sm">＋</span>
-              <span className="mt-0.5 text-[8px]">
+              <span className="mt-0.5 text-[8px] lg:mt-0 lg:text-xs">
                 Add
               </span>
             </Link>
 
             <Link
               to="/reviews"
-              className="flex flex-col items-center py-2 text-gray-400"
+              className="flex flex-col items-center py-2 text-gray-400 lg:flex-row lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 lg:hover:bg-gray-50"
             >
               <span className="text-sm">☆</span>
-              <span className="mt-0.5 text-[8px]">
+              <span className="mt-0.5 text-[8px] lg:mt-0 lg:text-xs">
                 Reviews
               </span>
             </Link>
 
             <Link
               to="/profile"
-              className="flex flex-col items-center py-2 text-gray-400"
+              className="flex flex-col items-center py-2 text-gray-400 lg:flex-row lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 lg:hover:bg-gray-50"
             >
               <span className="text-sm">♙</span>
-              <span className="mt-0.5 text-[8px]">
+              <span className="mt-0.5 text-[8px] lg:mt-0 lg:text-xs">
                 Profile
               </span>
             </Link>
@@ -488,8 +488,7 @@ const OwnerDashboard = () => {
           </div>
         </nav>
 
-      </div>
-    </div>
+    </PageFrame>
   );
 };
 

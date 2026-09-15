@@ -5,6 +5,7 @@ import { getStudentFeed } from "../config/services/propertyService.js";
 import { cacheKeys, peekCache, subscribeCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { StudentFeedSkeleton } from "../components/skeletons.jsx";
+import { PageFrame } from "../components/PageFrame.jsx";
 
 const FAVORITES_KEY = "kota-home-favorites";
 
@@ -100,28 +101,27 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 flex justify-center">
-      <div className="relative min-h-screen w-full max-w-[375px] overflow-hidden bg-white shadow-xl">
-        <main className="px-5 pb-24 pt-5">
-          <header className="flex items-start justify-between">
+    <PageFrame>
+        <main className="px-5 pb-24 pt-5 lg:px-8 lg:pb-10 lg:pt-8">
+          <header className="flex items-start justify-between lg:items-center">
             <div>
-              <h1 className="text-[22px] font-bold leading-none text-[#7c5cfc]">
+              <h1 className="text-[22px] font-bold leading-none text-[#7c5cfc] lg:text-3xl">
                 Kota Home
               </h1>
-              <p className="mt-1.5 text-[11px] text-gray-400">
+              <p className="mt-1.5 text-[11px] text-gray-400 lg:text-sm">
                 Find your perfect PG
               </p>
             </div>
 
-            <Link to="/profile" className="flex flex-col items-center">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-sm font-semibold text-gray-600">
+            <Link to="/profile" className="flex flex-col items-center lg:flex-row lg:gap-2">
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-sm font-semibold text-gray-600 lg:h-10 lg:w-10">
                 {avatarLetter}
               </div>
-              <span className="mt-1 text-[10px] text-gray-500">Student</span>
+              <span className="mt-1 text-[10px] text-gray-500 lg:mt-0 lg:text-xs">Student</span>
             </Link>
           </header>
 
-          <div className="relative mt-5">
+          <div className="relative mt-5 lg:mt-8 lg:max-w-xl">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
@@ -133,7 +133,7 @@ const StudentDashboard = () => {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by area, PG name or landmark"
-              className="h-11 w-full rounded-full border-0 bg-gray-100 pl-11 pr-4 text-[12px] text-gray-700 placeholder:text-gray-400 outline-none"
+              className="h-11 w-full rounded-full border-0 bg-gray-100 pl-11 pr-4 text-[12px] text-gray-700 placeholder:text-gray-400 outline-none lg:h-12 lg:text-sm"
             />
           </div>
 
@@ -179,7 +179,7 @@ const StudentDashboard = () => {
               </button>
             </div>
 
-            <div className="flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 xl:grid-cols-6 lg:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {areas.length === 0 ? (
                 <p className="text-xs text-gray-400">No areas yet</p>
               ) : (
@@ -188,9 +188,9 @@ const StudentDashboard = () => {
                     type="button"
                     key={item.area}
                     onClick={() => setSelectedArea(item.area)}
-                    className="w-[118px] shrink-0 text-left"
+                    className="w-[118px] shrink-0 text-left lg:w-auto"
                   >
-                    <div className="h-[78px] w-full overflow-hidden rounded-xl bg-gray-100">
+                    <div className="h-[78px] w-full overflow-hidden rounded-xl bg-gray-100 lg:h-28">
                       {item.image ? (
                         <OptimizedImage
                           src={item.image}
@@ -204,10 +204,10 @@ const StudentDashboard = () => {
                         </div>
                       )}
                     </div>
-                    <p className="mt-1.5 truncate text-[12px] font-semibold text-gray-900">
+                    <p className="mt-1.5 truncate text-[12px] font-semibold text-gray-900 lg:text-sm">
                       {item.area}
                     </p>
-                    <p className="text-[10px] text-gray-400">
+                    <p className="text-[10px] text-gray-400 lg:text-xs">
                       {item.count}+ PGs
                     </p>
                   </button>
@@ -239,7 +239,7 @@ const StudentDashboard = () => {
                 <p className="text-sm text-gray-500">No rooms found.</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
                 {filteredListings.map((listing, index) => {
                   const isFavorite = favorites.includes(listing.propertyId);
 
@@ -247,7 +247,7 @@ const StudentDashboard = () => {
                     <Link
                       key={listing.propertyId}
                       to={`/properties/${listing.propertyId}`}
-                      className="relative flex gap-3 rounded-2xl border border-gray-100 bg-white p-2.5 shadow-sm"
+                      className="relative flex gap-3 rounded-2xl border border-gray-100 bg-white p-2.5 shadow-sm lg:p-3 lg:transition lg:hover:shadow-md"
                     >
                       <div className="h-[92px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-gray-100">
                         {listing.image ? (
@@ -335,32 +335,31 @@ const StudentDashboard = () => {
           </section>
         </main>
 
-        <nav className="absolute bottom-0 left-0 right-0 border-t border-gray-100 bg-white">
-          <div className="grid grid-cols-2 px-2">
+        <nav className="absolute bottom-0 left-0 right-0 border-t border-gray-100 bg-white lg:static lg:mt-8 lg:border-t-0 lg:bg-transparent">
+          <div className="grid grid-cols-2 px-2 lg:mx-auto lg:flex lg:max-w-md lg:justify-center lg:gap-6 lg:px-0">
             <Link
               to="/dashboard"
-              className="flex flex-col items-center py-2.5 text-[#7c5cfc]"
+              className="flex flex-col items-center py-2.5 text-[#7c5cfc] lg:flex-row lg:gap-2 lg:rounded-full lg:bg-violet-50 lg:px-4 lg:py-2"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                 <path d="M4 10.5L12 4l8 6.5V20H4V10.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
               </svg>
-              <span className="mt-1 text-[10px] font-medium">Home</span>
+              <span className="mt-1 text-[10px] font-medium lg:mt-0 lg:text-xs">Home</span>
             </Link>
 
             <Link
               to="/profile"
-              className="flex flex-col items-center py-2.5 text-gray-400"
+              className="flex flex-col items-center py-2.5 text-gray-400 lg:flex-row lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 lg:hover:bg-gray-50"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
                 <path d="M5 19c1.2-3 3.5-4.5 7-4.5S17.8 16 19 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
-              <span className="mt-1 text-[10px]">Profile</span>
+              <span className="mt-1 text-[10px] lg:mt-0 lg:text-xs">Profile</span>
             </Link>
           </div>
         </nav>
-      </div>
-    </div>
+    </PageFrame>
   );
 };
 

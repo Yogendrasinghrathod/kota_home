@@ -138,9 +138,9 @@ const AddRoom = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
       <header className="border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4">
+        <div className="mx-auto flex w-full max-w-2xl items-center lg:max-w-5xl gap-3 px-4 py-4 lg:px-8">
           <Link
             to={`/properties/${propertyId}/rooms`}
             className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-gray-800 hover:bg-gray-100"
@@ -151,7 +151,7 @@ const AddRoom = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 lg:max-w-5xl lg:px-8 py-5">
         <form
           onSubmit={handleCreateRoom}
           className="space-y-4 rounded-2xl bg-white p-5 shadow-sm"

@@ -5,6 +5,7 @@ import { cacheKeys, peekCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { PropertiesListSkeleton } from "../components/skeletons.jsx";
+import { pageHeaderInner, pageInner } from "../components/PageFrame.jsx";
 
 const Properties = () => {
   const { user } = useAuth();
@@ -70,11 +71,11 @@ const Properties = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 lg:bg-gradient-to-br lg:from-slate-100 lg:via-white lg:to-violet-50">
 
       {/* Header */}
       <header className="border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-5 py-4">
+        <div className={`${pageHeaderInner} justify-between px-5 py-4`}>
 
           <div className="flex items-center gap-3">
             <Link
@@ -84,7 +85,7 @@ const Properties = () => {
               ←
             </Link>
 
-            <h1 className="text-lg font-semibold text-gray-900">
+            <h1 className="text-lg font-semibold text-gray-900 lg:text-xl">
               {isAdmin ? "All Properties" : "My Properties"}
             </h1>
           </div>
@@ -99,7 +100,7 @@ const Properties = () => {
       </header>
 
       {/* Main */}
-      <main className="mx-auto max-w-2xl px-4 py-5">
+      <main className={`${pageInner} py-5`}>
 
         {/* Search */}
         <div className="relative mb-4">
@@ -190,7 +191,7 @@ const Properties = () => {
 
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
 
             {filteredProperties.map((property) => (
               <Link
