@@ -11,6 +11,7 @@ import { cacheKeys, peekCache } from "../config/queryCache.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import ContactOwnerButton from "../components/ContactOwnerButton.jsx";
 import OptimizedImage from "../components/OptimizedImage.jsx";
+import { RoomDetailsSkeleton } from "../components/skeletons.jsx";
 
 const RoomDetails = () => {
     const { user } = useAuth();
@@ -252,13 +253,7 @@ const RoomDetails = () => {
     };
 
     if (loading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-gray-50">
-                <p className="text-sm text-gray-500">
-                    Loading room...
-                </p>
-            </div>
-        );
+        return <RoomDetailsSkeleton />;
     }
 
     if (!room) {

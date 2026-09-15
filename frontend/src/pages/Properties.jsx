@@ -4,6 +4,7 @@ import { getProperties, updatePropertyStatus } from "../config/services/property
 import { cacheKeys, peekCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { PropertiesListSkeleton } from "../components/skeletons.jsx";
 
 const Properties = () => {
   const { user } = useAuth();
@@ -167,7 +168,7 @@ const Properties = () => {
 
         {/* Results */}
         {loading ? (
-          <p className="text-sm text-gray-500">Loading properties...</p>
+          <PropertiesListSkeleton />
         ) : filteredProperties.length === 0 ? (
           <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
 

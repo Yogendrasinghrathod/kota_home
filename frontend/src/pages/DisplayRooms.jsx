@@ -6,6 +6,7 @@ import { getMediaByProperty } from "../config/services/mediaService.js";
 import { cacheKeys, peekCache } from "../config/queryCache.js";
 import RoomCard from "../components/RoomCard.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { RoomsListSkeleton } from "../components/skeletons.jsx";
 
 const DisplayRooms = () => {
     const { propertyId } = useParams();
@@ -130,9 +131,7 @@ const DisplayRooms = () => {
                 </div>
 
                 {loading ? (
-                    <p className="text-sm text-gray-500">
-                        Loading rooms...
-                    </p>
+                    <RoomsListSkeleton />
                 ) : rooms.length === 0 ? (
                     <div className="rounded-xl bg-white p-5 text-center shadow-sm">
                         <p className="text-sm text-gray-500">

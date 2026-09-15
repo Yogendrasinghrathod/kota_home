@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { getStudentFeed } from "../config/services/propertyService.js";
 import { cacheKeys, peekCache, subscribeCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
+import { StudentFeedSkeleton } from "../components/skeletons.jsx";
 
 const FAVORITES_KEY = "kota-home-favorites";
 
@@ -93,6 +94,10 @@ const StudentDashboard = () => {
       return "default";
     });
   };
+
+  if (loading) {
+    return <StudentFeedSkeleton />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-slate-100 flex justify-center">
@@ -229,9 +234,7 @@ const StudentDashboard = () => {
               </button>
             </div>
 
-            {loading ? (
-              <p className="text-sm text-gray-400">Loading rooms...</p>
-            ) : filteredListings.length === 0 ? (
+            {filteredListings.length === 0 ? (
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-5 text-center">
                 <p className="text-sm text-gray-500">No rooms found.</p>
               </div>

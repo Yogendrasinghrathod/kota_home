@@ -16,17 +16,17 @@ const Login = () => {
   const isOwnerRef = useRef(isOwner);
   const finishLoginRef = useRef(null);
 
-  const { setUser, user } = useAuth();
+  const { setUser, user, setLoginInProgress } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   isOwnerRef.current = isOwner;
 
   useEffect(() => {
-    if (user && !finishingRef.current) {
+    if (user && !finishingRef.current && !loading) {
       navigate("/dashboard", { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, loading]);
 
   useEffect(() => {
     import("./Dashboard.jsx");
@@ -39,6 +39,7 @@ const Login = () => {
     try {
       setError("");
       setLoading(true);
+      setLoginInProgress?.(true);
 
       const role = isOwnerRef.current ? "OWNER" : "STUDENT";
       const { customToken, user: appUser } = await exchangePhoneEmailToken({
@@ -47,11 +48,12 @@ const Login = () => {
         role,
       });
 
-      setUser(appUser);
       await signInWithPhoneEmail(customToken);
+      setUser(appUser);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       finishingRef.current = false;
+      setLoginInProgress?.(false);
       console.error(err);
       setError(
         err.response?.data?.message || err.message || "Login failed"
@@ -70,15 +72,23 @@ const Login = () => {
 
     if (!accessToken && !userJsonUrl) return;
 
-    finishLogin({ accessToken, userJsonUrl });
+    // Clear query params after capturing them so finishLogin isn't interrupted
     navigate("/login", { replace: true });
-  }, [searchParams, navigate]);
+    finishLogin({ accessToken, userJsonUrl });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when tokens appear
+  }, [searchParams]);
 
   useEffect(() => {
     window.phoneEmailListener = (userObj) => {
       if (!userObj?.user_json_url) return;
       finishLoginRef.current?.({ userJsonUrl: userObj.user_json_url });
     };
+
+    if (loading) {
+      return () => {
+        window.phoneEmailListener = undefined;
+      };
+    }
 
     const container = document.getElementById("pe-signin-button");
     if (!container || container.querySelector("script[data-pe-sdk]")) {
@@ -96,10 +106,27 @@ const Login = () => {
     return () => {
       window.phoneEmailListener = undefined;
     };
-  }, []);
+  }, [loading]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-slate-100 px-6">
+        <div className="w-full max-w-[280px] space-y-3">
+          <div className="flex flex-col items-center">
+            <div className="h-14 w-14 animate-pulse rounded-full bg-gray-200/80" />
+            <div className="mt-4 h-5 w-28 animate-pulse rounded-md bg-gray-200/80" />
+            <div className="mt-2 h-3 w-40 animate-pulse rounded-md bg-gray-200/80" />
+          </div>
+          <div className="h-11 w-full animate-pulse rounded-xl bg-gray-200/80" />
+          <div className="h-24 w-full animate-pulse rounded-2xl bg-gray-200/80" />
+        </div>
+        <p className="text-sm font-medium text-violet-600">Signing you in...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-dvh bg-gray-50 flex items-center justify-center">
+    <div className="min-h-dvh bg-gray-50 flex items-center justify-center animate-[fadeIn_0.35s_ease-out]">
       <div className="flex min-h-dvh w-full max-w-[375px] flex-col overflow-visible bg-white sm:min-h-[812px] sm:rounded-xl sm:border sm:border-gray-200">
         <div className="h-12 shrink-0 flex items-center px-4">
           <button
@@ -151,13 +178,7 @@ const Login = () => {
             <p className="mt-4 text-center text-[9px] text-red-500">{error}</p>
           )}
 
-          {loading && (
-            <p className="mt-6 text-center text-[12px] text-gray-500">
-              Signing in...
-            </p>
-          )}
-
-          <div className={`mt-6 flex w-full justify-center ${loading ? "hidden" : ""}`}>
+          <div className="mt-6 flex w-full justify-center">
             <div
               id="pe-signin-button"
               className="pe_signin_button"

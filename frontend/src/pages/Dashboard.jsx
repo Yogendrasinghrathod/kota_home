@@ -6,15 +6,23 @@ import { getProperties } from "../config/services/propertyService.js";
 import { getOwnerReviews } from "../config/services/reviewService.js";
 import { cacheKeys, peekCache, subscribeCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
+import {
+  AdminDashboardSkeleton,
+  OwnerDashboardSkeleton,
+} from "../components/skeletons.jsx";
 
 const Dashboard = () => {
   const { user } = useAuth();
 
-  if (user?.role === "STUDENT") {
+  if (!user) {
+    return <OwnerDashboardSkeleton />;
+  }
+
+  if (user.role === "STUDENT") {
     return <StudentDashboard />;
   }
 
-  if (user?.role === "ADMIN") {
+  if (user.role === "ADMIN") {
     return <AdminDashboard />;
   }
 
@@ -53,6 +61,10 @@ const AdminDashboard = () => {
 
   const recentProperties = properties.slice(0, 5);
   const displayName = (user?.name || "Admin").split(" ")[0];
+
+  if (loading) {
+    return <AdminDashboardSkeleton />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-slate-100 flex justify-center">
@@ -93,9 +105,7 @@ const AdminDashboard = () => {
                 View all
               </Link>
             </div>
-            {loading ? (
-              <p className="text-[10px] text-gray-400">Loading...</p>
-            ) : recentProperties.length === 0 ? (
+            {recentProperties.length === 0 ? (
               <p className="rounded-xl border border-gray-100 bg-white p-3 text-[10px] text-gray-400">
                 No listings yet.
               </p>
@@ -174,6 +184,10 @@ const OwnerDashboard = () => {
 
   const recentProperties = properties.slice(0, 3);
   const displayName = (user?.name || "Owner").split(" ")[0];
+
+  if (loading) {
+    return <OwnerDashboardSkeleton />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-slate-100 flex justify-center">
@@ -316,7 +330,7 @@ const OwnerDashboard = () => {
                   My Properties
                 </p>
                 <p className="mt-1 text-sm font-bold text-gray-900">
-                  {loading ? "—" : properties.length}
+                  {properties.length}
                 </p>
               </div>
 
@@ -325,7 +339,7 @@ const OwnerDashboard = () => {
                   Total Rooms
                 </p>
                 <p className="mt-1 text-sm font-bold text-gray-900">
-                  {loading ? "—" : totalRooms}
+                  {totalRooms}
                 </p>
               </div>
 
@@ -334,7 +348,7 @@ const OwnerDashboard = () => {
                   Total Reviews
                 </p>
                 <p className="mt-1 text-sm font-bold text-gray-900">
-                  {loading ? "—" : reviewCount}
+                  {reviewCount}
                 </p>
               </div>
 
@@ -357,9 +371,7 @@ const OwnerDashboard = () => {
               </Link>
             </div>
 
-            {loading ? (
-              <p className="text-[10px] text-gray-400">Loading properties...</p>
-            ) : recentProperties.length === 0 ? (
+            {recentProperties.length === 0 ? (
               <p className="rounded-xl border border-gray-100 bg-white p-3 text-[10px] text-gray-400">
                 No properties yet. Add your first PG.
               </p>

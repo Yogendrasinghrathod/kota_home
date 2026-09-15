@@ -1,13 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { AuthLoadingSkeleton } from "./skeletons.jsx";
 
 const Dashboard = lazy(() => import("../pages/Dashboard.jsx"));
 
-const PageFallback = () => (
-  <div className="flex min-h-dvh items-center justify-center bg-gray-50">
-    <p className="text-sm text-gray-500">Loading...</p>
-  </div>
-);
+const PageFallback = () => <AuthLoadingSkeleton />;
 
 const AppShell = () => {
   const { pathname } = useLocation();

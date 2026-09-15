@@ -11,6 +11,7 @@ import { cacheKeys, peekCache } from "../config/queryCache.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import ContactOwnerButton from "../components/ContactOwnerButton.jsx";
 import PropertyMediaCarousel from "../components/PropertyMediaCarousel.jsx";
+import { PropertyDetailsSkeleton } from "../components/skeletons.jsx";
 
 const PropertyMap = lazy(() => import("../components/PropertyMap.jsx"));
 
@@ -257,13 +258,7 @@ const PropertyDetails = () => {
     // =========================
 
     if (loading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-gray-50">
-                <p className="text-sm text-gray-500">
-                    Loading property...
-                </p>
-            </div>
-        );
+        return <PropertyDetailsSkeleton />;
     }
 
     // =========================

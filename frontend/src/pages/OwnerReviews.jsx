@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getOwnerReviews } from "../config/services/reviewService.js";
 import { cacheKeys, peekCache } from "../config/queryCache.js";
+import { ReviewsSkeleton } from "../components/skeletons.jsx";
 
 const OwnerReviews = () => {
   const cached = peekCache(cacheKeys.ownerReviews());
@@ -103,7 +104,7 @@ const OwnerReviews = () => {
         </div>
 
         {loading ? (
-          <p className="text-sm text-gray-400">Loading reviews...</p>
+          <ReviewsSkeleton />
         ) : error ? (
           <p className="text-sm text-red-500">{error}</p>
         ) : filteredReviews.length === 0 ? (

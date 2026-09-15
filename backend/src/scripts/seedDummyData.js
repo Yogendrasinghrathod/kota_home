@@ -11,8 +11,9 @@ import Amenity from "../models/Amenity.js";
 import RoomAmenity from "../models/RoomAmenity.js";
 import Review from "../models/Review.js";
 
-const STUDENT_PHONE = "+919782362967";
-const OWNER_PHONE = "+919352563529";
+const OWNER_PHONE = "+919782362967";
+const ADMIN_PHONE = "+919352563529";
+const STUDENT_PHONE = "+919950435548";
 const SEED_PREFIX = "seed-";
 
 const IMAGES = {
@@ -28,9 +29,21 @@ const IMAGES = {
     "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
   rajeev:
     "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=800&q=80",
+  lakeview:
+    "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80",
+  green:
+    "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80",
 };
 
-const amenityNames = ["AC", "WiFi", "Geyser", "Study Table", "Wardrobe"];
+const amenityNames = [
+  "AC",
+  "WiFi",
+  "Geyser",
+  "Study Table",
+  "Wardrobe",
+  "Laundry",
+  "CCTV",
+];
 
 const dummyProperties = [
   {
@@ -46,7 +59,8 @@ const dummyProperties = [
     },
     rooms: [
       { price: 8000, sharing: 2, availability: 2, amenities: ["AC", "WiFi", "Geyser"] },
-      { price: 6500, sharing: 3, availability: 1, amenities: ["WiFi"] },
+      { price: 6500, sharing: 3, availability: 1, amenities: ["WiFi", "Study Table"] },
+      { price: 10000, sharing: 1, availability: 1, amenities: ["AC", "WiFi", "Wardrobe", "Geyser"] },
     ],
     image: IMAGES.sharma,
   },
@@ -63,7 +77,7 @@ const dummyProperties = [
     },
     rooms: [
       { price: 5500, sharing: 3, availability: 5, amenities: ["WiFi", "Study Table"] },
-      { price: 7200, sharing: 2, availability: 2, amenities: ["AC", "WiFi"] },
+      { price: 7200, sharing: 2, availability: 2, amenities: ["AC", "WiFi", "Laundry"] },
     ],
     image: IMAGES.verma,
   },
@@ -79,8 +93,9 @@ const dummyProperties = [
       longitude: 75.8621,
     },
     rooms: [
-      { price: 9000, sharing: 1, availability: 1, amenities: ["AC", "WiFi", "Wardrobe"] },
+      { price: 9000, sharing: 1, availability: 1, amenities: ["AC", "WiFi", "Wardrobe", "CCTV"] },
       { price: 7000, sharing: 2, availability: 3, amenities: ["WiFi", "Geyser"] },
+      { price: 5800, sharing: 3, availability: 4, amenities: ["WiFi"] },
     ],
     image: IMAGES.heights,
   },
@@ -96,7 +111,8 @@ const dummyProperties = [
       longitude: 75.8534,
     },
     rooms: [
-      { price: 8500, sharing: 2, availability: 3, amenities: ["AC", "WiFi", "Geyser"] },
+      { price: 8500, sharing: 2, availability: 3, amenities: ["AC", "WiFi", "Geyser", "CCTV"] },
+      { price: 11000, sharing: 1, availability: 1, amenities: ["AC", "WiFi", "Wardrobe", "Laundry"] },
     ],
     image: IMAGES.krishna,
   },
@@ -130,8 +146,43 @@ const dummyProperties = [
     },
     rooms: [
       { price: 7800, sharing: 2, availability: 4, amenities: ["AC", "WiFi", "Wardrobe"] },
+      { price: 9500, sharing: 1, availability: 2, amenities: ["AC", "WiFi", "Geyser", "Laundry"] },
     ],
     image: IMAGES.rajeev,
+  },
+  {
+    name: "Lakeview Stay",
+    type: "PG",
+    gender: "MALE",
+    description: "Quiet PG near Kota Barrage with evening study space.",
+    location: {
+      address: "Near Kota Barrage, Kunhadi, Kota",
+      area: "Kunhadi",
+      latitude: 25.1812,
+      longitude: 75.8411,
+    },
+    rooms: [
+      { price: 8200, sharing: 2, availability: 3, amenities: ["AC", "WiFi", "Study Table"] },
+      { price: 6900, sharing: 3, availability: 2, amenities: ["WiFi", "Geyser"] },
+    ],
+    image: IMAGES.lakeview,
+  },
+  {
+    name: "Green Nest Girls PG",
+    type: "PG",
+    gender: "FEMALE",
+    description: "Girls PG in Indra Vihar with meals and laundry.",
+    location: {
+      address: "House 21, Indra Vihar, Kota",
+      area: "Indra Vihar",
+      latitude: 25.1498,
+      longitude: 75.8572,
+    },
+    rooms: [
+      { price: 8800, sharing: 2, availability: 2, amenities: ["AC", "WiFi", "Laundry", "CCTV"] },
+      { price: 7400, sharing: 3, availability: 3, amenities: ["WiFi", "Geyser", "Wardrobe"] },
+    ],
+    image: IMAGES.green,
   },
 ];
 
@@ -144,12 +195,18 @@ const seed = async () => {
   await connectDB();
   await resetDatabase();
 
-  const [owner, student, reviewer] = await User.create([
+  const [owner, admin, student, reviewer] = await User.create([
     {
       firebaseUid: `${SEED_PREFIX}owner`,
       phone: OWNER_PHONE,
       name: "Dummy Owner",
       role: "OWNER",
+    },
+    {
+      firebaseUid: `${SEED_PREFIX}admin`,
+      phone: ADMIN_PHONE,
+      name: "Dummy Admin",
+      role: "ADMIN",
     },
     {
       firebaseUid: `${SEED_PREFIX}student`,
@@ -172,6 +229,8 @@ const seed = async () => {
   const amenityByName = Object.fromEntries(
     amenityDocs.map((item) => [item.name, item._id])
   );
+
+  let totalRooms = 0;
 
   for (const item of dummyProperties) {
     const property = await Property.create({
@@ -198,6 +257,7 @@ const seed = async () => {
         availability: roomData.availability,
       });
 
+      totalRooms += 1;
       if (index === 0) primaryRoom = room;
 
       await RoomAmenity.insertMany(
@@ -232,9 +292,12 @@ const seed = async () => {
   });
 
   console.log("Dummy data seeded successfully.");
-  console.log(`Student phone: ${STUDENT_PHONE}`);
-  console.log(`Owner phone: ${OWNER_PHONE}`);
+  console.log(`Owner phone:  ${OWNER_PHONE}  (role: OWNER)`);
+  console.log(`Admin phone:  ${ADMIN_PHONE}  (role: ADMIN)`);
+  console.log(`Student phone: ${STUDENT_PHONE} (role: STUDENT)`);
   console.log(`Properties: ${dummyProperties.length}`);
+  console.log(`Rooms: ${totalRooms}`);
+  console.log(`Admin user id: ${admin._id}`);
 };
 
 seed()

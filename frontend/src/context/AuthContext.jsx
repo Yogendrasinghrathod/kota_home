@@ -9,6 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUserState] = useState(null);
   const [loading, setLoading] = useState(true);
   const userRef = useRef(user);
+  const loginInProgressRef = useRef(false);
   userRef.current = user;
 
   const setUser = useCallback((next) => {
@@ -21,13 +22,20 @@ export const AuthProvider = ({ children }) => {
     setUserState(next);
   }, []);
 
+  const setLoginInProgress = useCallback((value) => {
+    loginInProgressRef.current = value;
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
     const unsubscribe = subscribeToAuthState(async (firebaseUser) => {
       if (!firebaseUser) {
         if (!cancelled) {
-          setUser(null);
+          // Avoid wiping the just-set app user while custom-token sign-in settles
+          if (!loginInProgressRef.current) {
+            setUser(null);
+          }
           setLoading(false);
         }
         return;
@@ -37,7 +45,10 @@ export const AuthProvider = ({ children }) => {
         userRef.current?.firebaseUid === firebaseUser.uid;
 
       if (alreadyReady) {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          loginInProgressRef.current = false;
+          setLoading(false);
+        }
         return;
       }
 
@@ -47,10 +58,13 @@ export const AuthProvider = ({ children }) => {
       } catch (error) {
         if (error.response?.status !== 404) {
           console.error("Auth initialization error:", error);
-          if (!cancelled) setUser(null);
+          if (!cancelled && !loginInProgressRef.current) setUser(null);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          loginInProgressRef.current = false;
+          setLoading(false);
+        }
       }
     });
 
@@ -58,15 +72,16 @@ export const AuthProvider = ({ children }) => {
       cancelled = true;
       unsubscribe();
     };
-  }, []);
+  }, [setUser]);
 
   const value = useMemo(
     () => ({
       user,
       setUser,
       loading,
+      setLoginInProgress,
     }),
-    [user, loading, setUser]
+    [user, loading, setUser, setLoginInProgress]
   );
 
   return (

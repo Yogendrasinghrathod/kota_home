@@ -4,6 +4,8 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AppShell from "./components/AppShell.jsx";
 import StartPage from "./pages/StartPage.jsx";
 
+import { AuthLoadingSkeleton } from "./components/skeletons.jsx";
+
 const Login = lazy(() => import("./pages/Login.jsx"));
 const Properties = lazy(() => import("./pages/Properties.jsx"));
 const PropertyDetails = lazy(() => import("./pages/PropertyDetails.jsx"));
@@ -18,11 +20,7 @@ const AddPropertyLocation = lazy(() => import("./pages/AddPropertyLocation.jsx")
 const AddRoom = lazy(() => import("./pages/AddRoom.jsx"));
 const OwnerReviews = lazy(() => import("./pages/OwnerReviews.jsx"));
 
-const PageFallback = () => (
-  <div className="flex min-h-dvh items-center justify-center bg-gray-50">
-    <p className="text-sm text-gray-500">Loading...</p>
-  </div>
-);
+const PageFallback = () => <AuthLoadingSkeleton />;
 
 function App() {
   return (
