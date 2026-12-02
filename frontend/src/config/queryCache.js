@@ -5,7 +5,12 @@ const listeners = new Map();
 export const cacheKeys = {
   me: () => "me",
   properties: () => "properties",
-  feed: () => "feed",
+  // feed() with no args is the root key: invalidating it clears every cached feed page.
+  feed: (params) =>
+    params
+      ? `feed:${params.page}:${params.limit}:${params.area}:${params.sort}:${params.search}`
+      : "feed",
+  feedAreas: () => "feed:areas",
   property: (id) => `property:${id}`,
   rooms: (id) => `rooms:${id}`,
   room: (propertyId, roomId) => `room:${propertyId}:${roomId}`,
@@ -62,6 +67,7 @@ const notify = (key) => {
 
 export const invalidateCache = (...keys) => {
   for (const key of keys) {
+    if (key === cacheKeys.feed()) invalidatePrefix(key);
     memory.delete(key);
     inflight.delete(key);
     notify(key);

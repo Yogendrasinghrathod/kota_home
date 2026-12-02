@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { getStudentFeed } from "../config/services/propertyService.js";
+import { getFeedAreas, getStudentFeed } from "../config/services/propertyService.js";
 import { cacheKeys, peekCache, subscribeCache } from "../config/queryCache.js";
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { StudentFeedSkeleton } from "../components/skeletons.jsx";
@@ -9,15 +9,31 @@ import { PageFrame } from "../components/PageFrame.jsx";
 
 const FAVORITES_KEY = "kota-home-favorites";
 
+const PAGE_SIZE = 7;
+const SEARCH_DEBOUNCE_MS = 300;
+
 const StudentDashboard = () => {
   const { user } = useAuth();
-  const cachedFeed = peekCache(cacheKeys.feed());
+  const initialKey = cacheKeys.feed({
+    page: 1,
+    limit: PAGE_SIZE,
+    area: "ALL",
+    sort: "default",
+    search: "",
+  });
+  const cachedFeed = peekCache(initialKey);
+  const cachedAreas = peekCache(cacheKeys.feedAreas());
   const [listings, setListings] = useState(cachedFeed?.listings || []);
-  const [areas, setAreas] = useState(cachedFeed?.areas || []);
+  const [pagination, setPagination] = useState(cachedFeed?.pagination || null);
+  const [areas, setAreas] = useState(cachedAreas?.areas || []);
   const [loading, setLoading] = useState(!cachedFeed);
+  const [fetching, setFetching] = useState(false);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedArea, setSelectedArea] = useState("ALL");
   const [sort, setSort] = useState("default");
+  const [page, setPage] = useState(1);
+  const roomsSectionRef = useRef(null);
   const [favorites, setFavorites] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
@@ -26,19 +42,61 @@ const StudentDashboard = () => {
     }
   });
 
+  // Debounce search so we don't hit the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setDebouncedSearch(search.trim()),
+      SEARCH_DEBOUNCE_MS
+    );
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Area pills / popular areas (independent of the current page)
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchAreas = async () => {
+      try {
+        const data = await getFeedAreas();
+        if (!cancelled) setAreas(data.areas || []);
+      } catch (error) {
+        console.error("Failed to load areas:", error);
+      }
+    };
+
+    fetchAreas();
+    const unsubscribe = subscribeCache(cacheKeys.feed(), fetchAreas);
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  // Fetch exactly one page (7 rooms) whenever page / filters change
   useEffect(() => {
     let cancelled = false;
 
     const fetchFeed = async () => {
+      setFetching(true);
       try {
-        const data = await getStudentFeed();
+        const data = await getStudentFeed({
+          page,
+          limit: PAGE_SIZE,
+          area: selectedArea,
+          search: debouncedSearch,
+          sort,
+        });
         if (cancelled) return;
         setListings(data.listings || []);
-        setAreas(data.areas || []);
+        setPagination(data.pagination || null);
       } catch (error) {
         console.error("Failed to load student feed:", error);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setFetching(false);
+        }
       }
     };
 
@@ -49,32 +107,7 @@ const StudentDashboard = () => {
       cancelled = true;
       unsubscribe();
     };
-  }, []);
-
-  const filteredListings = useMemo(() => {
-    const query = search.toLowerCase().trim();
-
-    const next = listings.filter((item) => {
-      const matchesArea =
-        selectedArea === "ALL" || item.area === selectedArea;
-
-      const matchesSearch =
-        !query ||
-        item.name?.toLowerCase().includes(query) ||
-        item.area?.toLowerCase().includes(query) ||
-        item.address?.toLowerCase().includes(query);
-
-      return matchesArea && matchesSearch;
-    });
-
-    if (sort === "price-asc") {
-      next.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
-    } else if (sort === "price-desc") {
-      next.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
-    }
-
-    return next;
-  }, [listings, search, selectedArea, sort]);
+  }, [page, selectedArea, debouncedSearch, sort]);
 
   const avatarLetter = (user?.name || "S").trim().charAt(0).toUpperCase();
 
@@ -88,12 +121,28 @@ const StudentDashboard = () => {
     });
   };
 
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleAreaSelect = (area) => {
+    setSelectedArea(area);
+    setPage(1);
+  };
+
   const cycleSort = () => {
     setSort((current) => {
       if (current === "default") return "price-asc";
       if (current === "price-asc") return "price-desc";
       return "default";
     });
+    setPage(1);
+  };
+
+  const goToPage = (nextPage) => {
+    setPage(nextPage);
+    roomsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (loading) {
@@ -130,7 +179,7 @@ const StudentDashboard = () => {
             <input
               type="text"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => handleSearchChange(event.target.value)}
               placeholder="Search by area, PG name or landmark"
               className="h-11 w-full rounded-full border-0 bg-gray-100 pl-11 pr-4 text-[12px] text-gray-700 placeholder:text-gray-400 outline-none lg:h-12 lg:text-sm"
             />
@@ -139,7 +188,7 @@ const StudentDashboard = () => {
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
-              onClick={() => setSelectedArea("ALL")}
+              onClick={() => handleAreaSelect("ALL")}
               className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-medium ${
                 selectedArea === "ALL"
                   ? "bg-[#7c5cfc] text-white"
@@ -152,7 +201,7 @@ const StudentDashboard = () => {
               <button
                 type="button"
                 key={item.area}
-                onClick={() => setSelectedArea(item.area)}
+                onClick={() => handleAreaSelect(item.area)}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-medium ${
                   selectedArea === item.area
                     ? "bg-[#7c5cfc] text-white"
@@ -171,7 +220,7 @@ const StudentDashboard = () => {
               </h2>
               <button
                 type="button"
-                onClick={() => setSelectedArea("ALL")}
+                onClick={() => handleAreaSelect("ALL")}
                 className="text-[12px] font-medium text-[#7c5cfc]"
               >
                 See All
@@ -186,7 +235,7 @@ const StudentDashboard = () => {
                   <button
                     type="button"
                     key={item.area}
-                    onClick={() => setSelectedArea(item.area)}
+                    onClick={() => handleAreaSelect(item.area)}
                     className="w-[118px] shrink-0 text-left lg:w-auto"
                   >
                     <div className="h-[78px] w-full overflow-hidden rounded-xl bg-gray-100 lg:h-28">
@@ -215,7 +264,7 @@ const StudentDashboard = () => {
             </div>
           </section>
 
-          <section className="mt-6">
+          <section className="mt-6 scroll-mt-4" ref={roomsSectionRef}>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-gray-900">
                 Available Rooms
@@ -233,13 +282,17 @@ const StudentDashboard = () => {
               </button>
             </div>
 
-            {filteredListings.length === 0 ? (
+            {listings.length === 0 && !fetching ? (
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-5 text-center">
                 <p className="text-sm text-gray-500">No rooms found.</p>
               </div>
             ) : (
-              <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
-                {filteredListings.map((listing, index) => {
+              <div
+                className={`flex flex-col gap-3 transition-opacity lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 ${
+                  fetching ? "opacity-50" : "opacity-100"
+                }`}
+              >
+                {listings.map((listing, index) => {
                   const isFavorite = favorites.includes(listing.propertyId);
 
                   return (
@@ -330,6 +383,33 @@ const StudentDashboard = () => {
                   );
                 })}
               </div>
+            )}
+
+            {pagination && pagination.total > 0 && (
+              <nav
+                aria-label="Room pagination"
+                className="mt-5 flex items-center justify-between gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={!pagination.hasPrevPage || fetching}
+                  className="rounded-full bg-gray-100 px-4 py-2 text-[12px] font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← Previous
+                </button>
+                <span className="text-[11px] text-gray-500">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={!pagination.hasNextPage || fetching}
+                  className="rounded-full bg-[#7c5cfc] px-4 py-2 text-[12px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next →
+                </button>
+              </nav>
             )}
           </section>
         </main>

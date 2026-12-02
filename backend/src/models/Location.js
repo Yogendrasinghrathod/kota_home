@@ -36,6 +36,9 @@ const locationSchema = new mongoose.Schema(
   }
 );
 
+// Area filter / popular areas grouping (property is already uniquely indexed)
+locationSchema.index({ area: 1 });
+
 const Location = mongoose.model("Location", locationSchema);
 
 export default Location;

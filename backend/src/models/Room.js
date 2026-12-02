@@ -31,6 +31,9 @@ const roomSchema = new mongoose.Schema(
   }
 );
 
+// Feed lookup: rooms per property, open rooms first, cheapest first
+roomSchema.index({ property: 1, availability: -1, price: 1 });
+
 const Room = mongoose.model("Room", roomSchema);
 
 export default Room;

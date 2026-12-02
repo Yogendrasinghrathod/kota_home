@@ -13,9 +13,23 @@ export const getProperties = () =>
     return response.data;
   });
 
-export const getStudentFeed = () =>
-  cachedGet(cacheKeys.feed(), async () => {
-    const response = await api.get("/properties/feed");
+export const getStudentFeed = ({
+  page = 1,
+  limit = 7,
+  area = "ALL",
+  search = "",
+  sort = "default",
+} = {}) => {
+  const params = { page, limit, area, search, sort };
+  return cachedGet(cacheKeys.feed(params), async () => {
+    const response = await api.get("/properties/feed", { params });
+    return response.data;
+  });
+};
+
+export const getFeedAreas = () =>
+  cachedGet(cacheKeys.feedAreas(), async () => {
+    const response = await api.get("/properties/feed/areas");
     return response.data;
   });
 

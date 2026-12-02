@@ -41,6 +41,10 @@ const propertySchema = new mongoose.Schema(
   }
 );
 
+// Student feed (ACTIVE, newest first) and owner property list
+propertySchema.index({ status: 1, createdAt: -1 });
+propertySchema.index({ owner: 1, createdAt: -1 });
+
 const Property = mongoose.model("Property", propertySchema);
 
 export default Property;

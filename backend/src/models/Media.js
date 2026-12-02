@@ -45,6 +45,9 @@ const mediaSchema = new mongoose.Schema(
   }
 );
 
+// Feed image lookup by property and type
+mediaSchema.index({ property: 1, type: 1 });
+
 const Media = mongoose.model("Media", mediaSchema);
 
 export default Media;

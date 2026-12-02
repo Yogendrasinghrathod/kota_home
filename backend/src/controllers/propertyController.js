@@ -142,45 +142,144 @@ const sharingLabel = (sharing) => {
   return `${sharing} Sharing`;
 };
 
+const FEED_PAGE_SIZE = 7;
+const FEED_MAX_PAGE_SIZE = 20;
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const parsePositiveInt = (value, fallback) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+// Paginated, server-side searched/filtered/sorted student feed.
+// Query: page (1-based), limit (default 7), area, search, sort (default|price-asc|price-desc)
 export const getStudentFeed = async (req, res) => {
   try {
-    const properties = await Property.find({ status: "ACTIVE" }).lean();
-    const propertyIds = properties.map((property) => property._id);
-
-    const [locations, rooms, media] = await Promise.all([
-      Location.find({ property: { $in: propertyIds } }).lean(),
-      Room.find({ property: { $in: propertyIds } }).lean(),
-      Media.find({
-        property: { $in: propertyIds },
-        type: "IMAGE",
-      }).lean(),
-    ]);
-
-    const roomIds = rooms.map((room) => room._id);
-    const roomAmenities = await RoomAmenity.find({
-      room: { $in: roomIds },
-    })
-      .populate("amenity", "name")
-      .lean();
-
-    const amenitiesByRoom = new Map();
-    roomAmenities.forEach((item) => {
-      const names = amenitiesByRoom.get(String(item.room)) || [];
-      if (item.amenity?.name) names.push(item.amenity.name);
-      amenitiesByRoom.set(String(item.room), names);
-    });
-
-    const locationByProperty = new Map(
-      locations.map((item) => [String(item.property), item])
+    const page = parsePositiveInt(req.query.page, 1);
+    const limit = Math.min(
+      parsePositiveInt(req.query.limit, FEED_PAGE_SIZE),
+      FEED_MAX_PAGE_SIZE
     );
+    const area = String(req.query.area || "ALL").trim();
+    const search = String(req.query.search || "").trim().slice(0, 100);
+    const sort = ["price-asc", "price-desc"].includes(req.query.sort)
+      ? req.query.sort
+      : "default";
 
-    const roomsByProperty = new Map();
-    rooms.forEach((room) => {
-      const key = String(room.property);
-      const list = roomsByProperty.get(key) || [];
-      list.push(room);
-      roomsByProperty.set(key, list);
-    });
+    const postMatch = {};
+    if (area && area !== "ALL") postMatch.area = area;
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), "i");
+      postMatch.$or = [{ name: regex }, { area: regex }, { address: regex }];
+    }
+
+    const sortStage =
+      sort === "price-asc"
+        ? { sortPrice: 1, createdAt: -1, _id: 1 }
+        : sort === "price-desc"
+          ? { sortPrice: -1, createdAt: -1, _id: 1 }
+          : { createdAt: -1, _id: 1 };
+
+    const pipeline = [
+      { $match: { status: "ACTIVE" } },
+      {
+        $lookup: {
+          from: Location.collection.name,
+          localField: "_id",
+          foreignField: "property",
+          as: "location",
+        },
+      },
+      {
+        $lookup: {
+          from: Room.collection.name,
+          localField: "_id",
+          foreignField: "property",
+          as: "rooms",
+        },
+      },
+      {
+        $addFields: {
+          area: { $ifNull: [{ $first: "$location.area" }, ""] },
+          address: { $ifNull: [{ $first: "$location.address" }, ""] },
+          roomsAvailable: { $sum: "$rooms.availability" },
+          openRooms: {
+            $filter: {
+              input: "$rooms",
+              as: "r",
+              cond: { $gt: ["$$r.availability", 0] },
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          pool: {
+            $cond: [{ $gt: [{ $size: "$openRooms" }, 0] }, "$openRooms", "$rooms"],
+          },
+        },
+      },
+      { $addFields: { price: { $min: "$pool.price" } } },
+      {
+        $addFields: {
+          featuredRoom: {
+            $first: {
+              $filter: {
+                input: "$pool",
+                as: "r",
+                cond: { $eq: ["$$r.price", "$price"] },
+              },
+            },
+          },
+          sortPrice: {
+            $ifNull: [
+              "$price",
+              sort === "price-desc" ? -1 : Number.MAX_SAFE_INTEGER,
+            ],
+          },
+        },
+      },
+      { $match: postMatch },
+      { $sort: sortStage },
+      {
+        $facet: {
+          items: [
+            { $skip: (page - 1) * limit },
+            { $limit: limit },
+            {
+              $project: {
+                name: 1,
+                area: 1,
+                address: 1,
+                price: 1,
+                roomsAvailable: 1,
+                featuredRoom: { _id: 1, sharing: 1 },
+              },
+            },
+          ],
+          total: [{ $count: "count" }],
+        },
+      },
+    ];
+
+    const [result] = await Property.aggregate(pipeline);
+    const items = result?.items || [];
+    const total = result?.total?.[0]?.count || 0;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    // Only load media/amenities for the properties on this page
+    const propertyIds = items.map((item) => item._id);
+    const featuredRoomIds = items
+      .map((item) => item.featuredRoom?._id)
+      .filter(Boolean);
+
+    const [media, roomAmenities] = await Promise.all([
+      Media.find({ property: { $in: propertyIds }, type: "IMAGE" }).lean(),
+      RoomAmenity.find({ room: { $in: featuredRoomIds } })
+        .populate("amenity", "name")
+        .lean(),
+    ]);
 
     const imageByProperty = new Map();
     media.forEach((item) => {
@@ -191,18 +290,15 @@ export const getStudentFeed = async (req, res) => {
       }
     });
 
-    const listings = properties.map((property) => {
-      const propertyId = String(property._id);
-      const location = locationByProperty.get(propertyId);
-      const propertyRooms = roomsByProperty.get(propertyId) || [];
+    const amenitiesByRoom = new Map();
+    roomAmenities.forEach((item) => {
+      const names = amenitiesByRoom.get(String(item.room)) || [];
+      if (item.amenity?.name) names.push(item.amenity.name);
+      amenitiesByRoom.set(String(item.room), names);
+    });
 
-      const featuredRoom = [...propertyRooms].sort((a, b) => {
-        const aOpen = a.availability > 0 ? 0 : 1;
-        const bOpen = b.availability > 0 ? 0 : 1;
-        if (aOpen !== bOpen) return aOpen - bOpen;
-        return a.price - b.price;
-      })[0];
-
+    const listings = items.map((item) => {
+      const featuredRoom = item.featuredRoom;
       const amenityNames = featuredRoom
         ? amenitiesByRoom.get(String(featuredRoom._id)) || []
         : [];
@@ -211,44 +307,31 @@ export const getStudentFeed = async (req, res) => {
         return normalized.includes("ac") && !normalized.includes("non");
       });
 
-      const roomsAvailable = propertyRooms.reduce(
-        (sum, room) => sum + (room.availability || 0),
-        0
-      );
-
       return {
-        propertyId: property._id,
+        propertyId: item._id,
         roomId: featuredRoom?._id || null,
-        name: property.name,
-        image: imageByProperty.get(propertyId)?.url || null,
-        area: location?.area || "",
-        address: location?.address || "",
+        name: item.name,
+        image: imageByProperty.get(String(item._id))?.url || null,
+        area: item.area || "",
+        address: item.address || "",
         sharing: featuredRoom ? sharingLabel(featuredRoom.sharing) : null,
         acLabel: hasAc ? "AC" : "Non-AC",
-        price: featuredRoom?.price ?? null,
-        roomsAvailable,
+        price: item.price ?? null,
+        roomsAvailable: item.roomsAvailable || 0,
       };
     });
-
-    const areaMap = new Map();
-    listings.forEach((listing) => {
-      if (!listing.area) return;
-      const current = areaMap.get(listing.area) || {
-        area: listing.area,
-        count: 0,
-        image: listing.image,
-      };
-      current.count += 1;
-      if (!current.image && listing.image) current.image = listing.image;
-      areaMap.set(listing.area, current);
-    });
-
-    const areas = [...areaMap.values()].sort((a, b) => b.count - a.count);
 
     return res.status(200).json({
       success: true,
       listings,
-      areas,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasPrevPage: page > 1,
+        hasNextPage: page < totalPages,
+      },
     });
   } catch (error) {
     console.error("Get student feed error:", error);
@@ -256,6 +339,59 @@ export const getStudentFeed = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to fetch listings",
+    });
+  }
+};
+
+// Area filter pills / "Popular Areas" (independent of the current page)
+export const getFeedAreas = async (_req, res) => {
+  try {
+    const grouped = await Location.aggregate([
+      {
+        $lookup: {
+          from: Property.collection.name,
+          localField: "property",
+          foreignField: "_id",
+          as: "prop",
+        },
+      },
+      { $match: { "prop.status": "ACTIVE", area: { $ne: "" } } },
+      {
+        $group: {
+          _id: "$area",
+          count: { $sum: 1 },
+          properties: { $push: "$property" },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]);
+
+    const allIds = grouped.flatMap((group) => group.properties);
+    const images = await Media.aggregate([
+      { $match: { property: { $in: allIds }, type: "IMAGE" } },
+      { $sort: { isPrimary: -1 } },
+      { $group: { _id: "$property", url: { $first: "$url" } } },
+    ]);
+    const imageByProperty = new Map(images.map((i) => [String(i._id), i.url]));
+
+    const areas = grouped.map((group) => {
+      const firstWithImage = group.properties.find((id) =>
+        imageByProperty.has(String(id))
+      );
+      return {
+        area: group._id,
+        count: group.count,
+        image: firstWithImage ? imageByProperty.get(String(firstWithImage)) : null,
+      };
+    });
+
+    return res.status(200).json({ success: true, areas });
+  } catch (error) {
+    console.error("Get feed areas error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch areas",
     });
   }
 };
