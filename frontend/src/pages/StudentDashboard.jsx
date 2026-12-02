@@ -120,7 +120,6 @@ const StudentDashboard = () => {
               <span className="mt-1 text-[10px] text-gray-500 lg:mt-0 lg:text-xs">Student</span>
             </Link>
           </header>
-
           <div className="relative mt-5 lg:mt-8 lg:max-w-xl">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">

@@ -68,8 +68,14 @@ export const AuthProvider = ({ children }) => {
       }
     });
 
+    // Safety net: if Firebase never reports an auth state, don't block the app forever.
+    const safetyTimer = setTimeout(() => {
+      if (!cancelled) setLoading(false);
+    }, 10000);
+
     return () => {
       cancelled = true;
+      clearTimeout(safetyTimer);
       unsubscribe();
     };
   }, [setUser]);

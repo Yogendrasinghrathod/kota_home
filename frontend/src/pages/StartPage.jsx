@@ -1,22 +1,34 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+
+const EXIT_DELAY_MS = 420;
 
 export default function MainPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [exiting, setExiting] = useState(false);
 
+  // Always read the latest values when the timer fires, so the timer
+  // itself only depends on `loading` and is never restarted by identity changes.
+  const userRef = useRef(user);
+  const navigateRef = useRef(navigate);
+  userRef.current = user;
+  navigateRef.current = navigate;
+
   useEffect(() => {
     if (loading) return;
 
     setExiting(true);
     const timer = setTimeout(() => {
-      navigate(user ? "/dashboard" : "/login", { replace: true });
-    }, 420);
+      navigateRef.current(userRef.current ? "/dashboard" : "/login", {
+        replace: true,
+      });
+    }, EXIT_DELAY_MS);
 
+    // Cleared on unmount / Strict Mode re-run; the re-run schedules a fresh one.
     return () => clearTimeout(timer);
-  }, [loading, user, navigate]);
+  }, [loading]);
 
   return (
     <div
